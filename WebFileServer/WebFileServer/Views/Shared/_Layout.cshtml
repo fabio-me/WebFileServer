@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Docs</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="~/global/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Highlight.js para syntax highlighting -->
+    <link rel="stylesheet" href="~/global/css/github-dark.min.css">
+    
+
+
+    <link rel="stylesheet" href="~/docs/css/docs.css">
+
+
+    <!-- endpoints-->
+    <style>
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+            .card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            }
+
+        pre {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 1rem;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 0.3em 0.6em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+            @RenderBody()
+    </div>
+
+
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="~/global/js/bootstrap.bundle.min.js"></script>
+    <!-- Highlight.js -->
+    <script src="~/global/js/highlight.min.js"></script>
+    <!-- C# syntax highlighting -->
+    <script src="~/global/js/csharp.min.js"></script>
+
+    <script>
+        // Inicializar highlight.js
+        hljs.highlightAll();
+
+        // Atualizar preview do arquivo
+        function updateFilePreview() {
+            const fileInput = document.getElementById('fileInput');
+            const filePreview = document.getElementById('filePreview');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                filePreview.classList.remove('d-none');
+            }
+        }
+
+        // Limpar seleção de arquivo
+        function clearFile() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreview').classList.add('d-none');
+        }
+
+        // Formatar tamanho do arquivo
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Drag and drop
+        const dropArea = document.getElementById('dropArea');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            dropArea.style.borderColor = '#0d6efd';
+            dropArea.style.background = '#f0f7ff';
+        }
+
+        function unhighlight() {
+            dropArea.style.borderColor = '#dee2e6';
+            dropArea.style.background = '#fafafa';
+        }
+
+        dropArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                updateFilePreview();
+            }
+        }
+
+        // Copiar código C# principal
+        function copyCode() {
+            const code = document.getElementById('codeExample').textContent;
+            copyToClipboard(code, 'btn-copy');
+        }
+
+        // Copiar código do Controller
+        function copyControllerCode() {
+            const code = document.getElementById('controllerCode').textContent;
+            copyToClipboard(code, 'btn-copy:nth-of-type(2)');
+        }
+
+        // Função genérica para copiar
+        function copyToClipboard(text, buttonSelector) {
+            navigator.clipboard.writeText(text).then(() => {
+                const button = document.querySelector(buttonSelector);
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="bi bi-check2 me-1"></i>Copiado!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', function (e) {
+            const fileInput = document.getElementById('fileInput');
+
+            if (!fileInput.files[0]) {
+                e.preventDefault();
+                alert('Por favor, selecione um arquivo para upload.');
+                return;
+            }
+
+            // Opcional: mostrar loading
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Enviando...';
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        });
+    </script>
+
+
+    <!-- Visualização -->
+    <script>
+        let urlServerDoc = window.location.origin;
+
+        document.querySelectorAll(".url-server-doc")
+            .forEach(
+                (element) =>
+                    element.textContent = urlServerDoc);
+    </script>
+
+
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

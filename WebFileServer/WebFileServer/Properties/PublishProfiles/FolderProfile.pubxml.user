@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\Dev\Deploy</_PublishTargetUrl>
+    <History>True|2026-08-05T02:12:00.1848215Z;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>
